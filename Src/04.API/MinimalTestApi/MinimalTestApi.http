@@ -1,6 +1,32 @@
-@MinimalTestApi_HostAddress = http://localhost:5186
+@base = http://localhost:5186
 
-GET {{MinimalTestApi_HostAddress}}/weatherforecast/
-Accept: application/json
+### Create a todo
+# @name create
+POST {{base}}/Todo/Create
+Content-Type: application/json
 
-###
+{
+  "title": "Review the API",
+  "description": "Check the list projection"
+}
+
+### Read the list
+GET {{base}}/Todo/Get
+
+### Update the item created above
+POST {{base}}/Todo/Update
+Content-Type: application/json
+
+{
+  "id": "{{create.response.body.$.data.id}}",
+  "title": "Review complete",
+  "description": "Ready to merge"
+}
+
+### Delete it
+POST {{base}}/Todo/Delete
+Content-Type: application/json
+
+{
+  "id": "{{create.response.body.$.data.id}}"
+}

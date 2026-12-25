@@ -1,0 +1,29 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+    branches: [master]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - run: dotnet restore
+      - run: dotnet build -c Release --no-restore
+      - run: dotnet test -c Release --no-build
+      - run: dotnet tool restore
+      - name: Generate the SQL Server migration script
+        run: >-
+          dotnet ef migrations script --no-build --configuration Release
+          --project Src/03.Infrastructure/Persistence
+          --startup-project Src/04.API/MinimalTestApi
+          --output "${{ runner.temp }}/migration.sql"

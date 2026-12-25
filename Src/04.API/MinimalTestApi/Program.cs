@@ -1,9 +1,7 @@
 using ApplicationService;
-using ApplicationService.Behaviours;
+using FluentValidation;
 using Carter;
 using Dal;
-using MediatR;
-using System.Reflection;
 
 namespace MinimalTest.Api
 {
@@ -36,6 +34,20 @@ namespace MinimalTest.Api
 
             app.UseHttpsRedirection();
             app.UseAuthorization();
+            app.Use(async (context, next) =>
+            {
+                try
+                {
+                    await next(context);
+                }
+                catch (ValidationException ex) when (!context.Response.HasStarted)
+                {
+                    var errors = ex.Errors
+                        .GroupBy(error => error.PropertyName)
+                        .ToDictionary(group => group.Key, group => group.Select(error => error.ErrorMessage).ToArray());
+                    await Results.ValidationProblem(errors).ExecuteAsync(context);
+                }
+            });
             app.MapCarter();
             app.Run();
         }
